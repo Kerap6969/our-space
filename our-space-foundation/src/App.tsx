@@ -8,6 +8,7 @@ import {
 import { hasSupabaseConfig, supabase } from './supabase'
 
 type Section = 'home' | 'memories' | 'calendar' | 'chat' | 'study' | 'notes' | 'bucket' | 'games' | 'timeline' | 'mood' | 'letters' | 'questions' | 'countdown' | 'diary' | 'pet'
+type SpaceInfo = { name: string; currentDisplayName: string | null; otherDisplayName: string | null }
 
 const sections: { id: Section; label: string; group: string; icon: typeof Home; description: string }[] = [
   { id: 'memories', label: 'Memories', group: 'OUR LIFE', icon: Images, description: 'Хамтдаа бүтээсэн дурсамжуудаа энд хадгална.' },
@@ -35,6 +36,9 @@ function App() {
   const [authMessage, setAuthMessage] = useState('')
   const [section, setSection] = useState<Section>('home')
   const [mobileNav, setMobileNav] = useState(false)
+  const [spaceInfo, setSpaceInfo] = useState<SpaceInfo | null>(null)
+  const [spaceLoading, setSpaceLoading] = useState(false)
+  const [spaceError, setSpaceError] = useState('')
 
   useEffect(() => {
     if (!supabase) { setLoading(false); return }
@@ -42,6 +46,67 @@ function App() {
     const { data } = supabase.auth.onAuthStateChange((_event, next) => setSession(next))
     return () => data.subscription.unsubscribe()
   }, [])
+
+  const userId = session?.user.id
+  useEffect(() => {
+    const client = supabase
+    if (!userId || !client) {
+      setSpaceInfo(null)
+      setSpaceError('')
+      setSpaceLoading(false)
+      return
+    }
+    const db = client
+
+    let active = true
+    async function loadSpaceInfo() {
+      setSpaceLoading(true)
+      setSpaceError('')
+      setSpaceInfo(null)
+
+      try {
+        const { data: membership, error: membershipError } = await db
+          .from('space_members')
+          .select('space_id')
+          .eq('user_id', userId)
+          .maybeSingle()
+        if (membershipError) throw new Error('Shared space-ийн гишүүнчлэлийг уншиж чадсангүй. RLS тохиргоог шалгана уу.')
+        if (!membership) throw new Error('Таны бүртгэлд холбоотой shared space олдсонгүй.')
+
+        const [spaceResult, membersResult] = await Promise.all([
+          db.from('spaces').select('id, name').eq('id', membership.space_id).maybeSingle(),
+          db.from('space_members').select('user_id').eq('space_id', membership.space_id),
+        ])
+        if (spaceResult.error) throw new Error('Shared space-ийн мэдээллийг уншиж чадсангүй. RLS тохиргоог шалгана уу.')
+        if (!spaceResult.data) throw new Error('Гишүүнчлэлтэй холбоотой shared space олдсонгүй.')
+        if (membersResult.error) throw new Error('Shared space-ийн гишүүдийг уншиж чадсангүй. RLS тохиргоог шалгана уу.')
+
+        const memberIds = [...new Set((membersResult.data ?? []).map(member => member.user_id))]
+        const profileResult = memberIds.length
+          ? await db.from('profiles').select('id, display_name').in('id', memberIds)
+          : { data: [], error: null }
+        if (profileResult.error) throw new Error('Гишүүдийн профайлыг уншиж чадсангүй. RLS тохиргоог шалгана уу.')
+
+        const profiles = profileResult.data ?? []
+        const currentProfile = profiles.find(profile => profile.id === userId)
+        const otherProfile = profiles.find(profile => profile.id !== userId)
+        if (active) {
+          setSpaceInfo({
+            name: spaceResult.data.name,
+            currentDisplayName: currentProfile?.display_name || null,
+            otherDisplayName: otherProfile?.display_name || null,
+          })
+        }
+      } catch (error) {
+        if (active) setSpaceError(error instanceof Error ? error.message : 'Shared space-ийн мэдээллийг ачаалж чадсангүй.')
+      } finally {
+        if (active) setSpaceLoading(false)
+      }
+    }
+
+    void loadSpaceInfo()
+    return () => { active = false }
+  }, [userId])
 
   async function signIn(e: React.FormEvent) {
     e.preventDefault(); setAuthError(''); setAuthMessage('')
@@ -85,12 +150,12 @@ function App() {
         <div className="side-brand"><div className="mini-heart"><Heart size={17} fill="currentColor" /></div><div><strong>OUR SPACE</strong><small>just the two of us ♡</small></div><button className="mobile-close" onClick={() => setMobileNav(false)}><X /></button></div>
         <button className={`nav-link ${section === 'home' ? 'selected' : ''}`} onClick={() => { setSection('home'); setMobileNav(false) }}><Home size={17} /> Home</button>
         {groups.map(group => <div className="nav-group" key={group}><p>{group}</p>{sections.filter(s => s.group === group).map(item => { const Icon = item.icon; return <button key={item.id} className={`nav-link ${section === item.id ? 'selected' : ''}`} onClick={() => { setSection(item.id); setMobileNav(false) }}><Icon size={17} />{item.label}</button> })}</div>)}
-        <div className="sidebar-bottom"><div className="profile-chip"><div className="avatar">♡</div><div className="profile-text"><strong>{session.user.email?.split('@')[0] ?? 'You'}</strong><small>Our space member</small></div><button title="Гарах" onClick={signOut}><LogOut size={16}/></button></div></div>
+        <div className="sidebar-bottom"><div className="profile-chip"><div className="avatar">♡</div><div className="profile-text"><strong>{spaceInfo?.currentDisplayName ?? 'Нэр олдсонгүй'}</strong><small>Our space member</small></div><button title="Гарах" onClick={signOut}><LogOut size={16}/></button></div></div>
       </aside>
       {mobileNav && <button className="scrim" aria-label="Close menu" onClick={() => setMobileNav(false)} />}
       <main className="main-area">
         <header className="topbar"><button className="mobile-menu" onClick={() => setMobileNav(true)}><Menu /></button><span className="topbar-label">OUR PRIVATE SPACE</span><div className="top-actions"><span className="online-dot" /> <span>Private</span><button title="Settings"><Settings size={17}/></button></div></header>
-        {section === 'home' ? <Dashboard setSection={setSection} email={session.user.email ?? ''} /> : <SectionPage item={current!} />}
+        {section === 'home' ? <Dashboard setSection={setSection} spaceInfo={spaceInfo} loading={spaceLoading} error={spaceError} /> : <SectionPage item={current!} />}
       </main>
     </div>
   )
@@ -100,10 +165,11 @@ function SetupScreen() {
   return <div className="auth-page"><div className="auth-card setup-card"><div className="brand-mark"><Heart size={23} fill="currentColor"/></div><p className="eyebrow">ALMOST READY</p><h1>OUR SPACE<span>♡</span></h1><h2>Supabase тохиргоо хүлээгдэж байна</h2><p className="muted">Төслийн үндсэн код бэлэн. Нэвтрэх системийг ажиллуулахын тулд Supabase төслөө холбоно.</p><ol><li>Supabase дээр шинэ project үүсгэ.</li><li>Project URL болон anon/publishable key-гээ ав.</li><li>`.env.example` файлыг `.env.local` болгож хуулж, утгуудыг оруул.</li><li>Доорх зааврын дагуу SQL schema-г ажиллуул.</li></ol><p className="tiny muted">Нууц түлхүүр (service_role / secret key)-ийг frontend-д хэзээ ч бүү хий.</p></div></div>
 }
 
-function Dashboard({ setSection, email }: { setSection: (s: Section) => void; email: string }) {
+function Dashboard({ setSection, spaceInfo, loading, error }: { setSection: (s: Section) => void; spaceInfo: SpaceInfo | null; loading: boolean; error: string }) {
   const today = new Date().toLocaleDateString('mn-MN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })
   return <div className="content"><section className="welcome-panel"><div><p className="eyebrow">YOUR SHARED LITTLE WORLD</p><h1>Welcome to <em>our space.</em></h1><p className="muted">{today} · Өнөөдөр хамтдаа нэг сайхан дурсамж бүтээгээрэй.</p></div><div className="welcome-art"><div className="orbit orbit-one"/><div className="orbit orbit-two"/><div className="heart-blob">♡</div><span className="sparkle s1">✦</span><span className="sparkle s2">✧</span></div></section>
-    <div className="couple-strip"><div className="couple-person"><div className="avatar large">♡</div><div><strong>{email.split('@')[0] || 'You'}</strong><small>You are here</small></div></div><div className="between-heart">♡</div><div className="couple-person"><div className="avatar large second">♡</div><div><strong>Your person</strong><small>Second account</small></div></div><div className="private-pill"><LockKeyhole size={13}/> PRIVATE</div></div>
+    {error && <p className="error" role="alert">{error}</p>}
+    <div className="couple-strip"><div className="couple-person"><div className="avatar large">♡</div><div><strong>{loading ? 'Мэдээлэл ачаалж байна…' : spaceInfo?.currentDisplayName ?? 'Таны нэр олдсонгүй'}</strong><small>You are here</small></div></div><div className="between-heart">♡</div><div className="couple-person"><div className="avatar large second">♡</div><div><strong>{loading ? 'Мэдээлэл ачаалж байна…' : spaceInfo?.otherDisplayName ?? 'Хосын мэдээлэл олдсонгүй'}</strong><small>Your person</small></div></div><div className="private-pill"><LockKeyhole size={13}/> {spaceInfo?.name ?? 'PRIVATE'}</div></div>
     <div className="section-heading"><div><p className="eyebrow">EXPLORE</p><h2>Your little corners</h2></div><span className="muted tiny">14 spaces to share</span></div>
     <div className="feature-grid">{sections.map(item => { const Icon = item.icon; return <button className="feature-card" key={item.id} onClick={() => setSection(item.id)}><div className="feature-icon"><Icon size={20}/></div><strong>{item.label}</strong><span>{item.description}</span><ArrowUpRight className="card-arrow" size={16}/></button> })}</div>
     <footer className="footer">Made with <Heart size={12} fill="currentColor"/> for just the two of us.</footer>
