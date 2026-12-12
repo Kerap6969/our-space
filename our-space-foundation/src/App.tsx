@@ -3,7 +3,7 @@ import type { Session } from '@supabase/supabase-js'
 import {
   Heart, Home, Images, CalendarDays, MessageCircle, BookOpen, Mail,
   ListChecks, Gamepad2, Clock3, Smile, Sparkles, PawPrint, LogOut,
-  LockKeyhole, Menu, X, ArrowUpRight, Bell, Settings
+  LockKeyhole, Menu, X, ArrowUpRight, Settings
 } from 'lucide-react'
 import { hasSupabaseConfig, supabase } from './supabase'
 
