@@ -8,6 +8,7 @@ import {
 import { hasSupabaseConfig, supabase } from './supabase'
 import { LoveLetters } from './LoveLetters'
 import { MoodCheckIn } from './MoodCheckIn'
+import { Memories } from './Memories'
 import './chat.css'
 
 type Section = 'home' | 'memories' | 'calendar' | 'chat' | 'study' | 'notes' | 'bucket' | 'games' | 'timeline' | 'mood' | 'letters' | 'questions' | 'countdown' | 'diary' | 'pet'
@@ -188,7 +189,15 @@ function App() {
                   spaceError={spaceError}
                   setSection={setSection}
                 />
-                : <SectionPage item={current!} />}
+                : section === 'memories'
+                  ? <Memories
+                    userId={session.user.id}
+                    spaceInfo={spaceInfo}
+                    spaceLoading={spaceLoading}
+                    spaceError={spaceError}
+                    setSection={setSection}
+                  />
+                  : <SectionPage item={current!} />}
       </main>
     </div>
   )
