@@ -6,9 +6,11 @@ import {
   LockKeyhole, Menu, X, ArrowUpRight, Settings
 } from 'lucide-react'
 import { hasSupabaseConfig, supabase } from './supabase'
+import './chat.css'
 
 type Section = 'home' | 'memories' | 'calendar' | 'chat' | 'study' | 'notes' | 'bucket' | 'games' | 'timeline' | 'mood' | 'letters' | 'questions' | 'countdown' | 'diary' | 'pet'
-type SpaceInfo = { name: string; currentDisplayName: string | null; otherDisplayName: string | null }
+type SpaceInfo = { id: string; name: string; currentDisplayName: string | null; otherDisplayName: string | null }
+type ChatMessage = { id: string; space_id: string; user_id: string; content: string; created_at: string }
 
 const sections: { id: Section; label: string; group: string; icon: typeof Home; description: string }[] = [
   { id: 'memories', label: 'Memories', group: 'OUR LIFE', icon: Images, description: 'Хамтдаа бүтээсэн дурсамжуудаа энд хадгална.' },
@@ -92,6 +94,7 @@ function App() {
         const otherProfile = profiles.find(profile => profile.id !== userId)
         if (active) {
           setSpaceInfo({
+            id: membership.space_id,
             name: spaceResult.data.name,
             currentDisplayName: currentProfile?.display_name || null,
             otherDisplayName: otherProfile?.display_name || null,
@@ -155,7 +158,17 @@ function App() {
       {mobileNav && <button className="scrim" aria-label="Close menu" onClick={() => setMobileNav(false)} />}
       <main className="main-area">
         <header className="topbar"><button className="mobile-menu" onClick={() => setMobileNav(true)}><Menu /></button><span className="topbar-label">OUR PRIVATE SPACE</span><div className="top-actions"><span className="online-dot" /> <span>Private</span><button title="Settings"><Settings size={17}/></button></div></header>
-        {section === 'home' ? <Dashboard setSection={setSection} spaceInfo={spaceInfo} loading={spaceLoading} error={spaceError} /> : <SectionPage item={current!} />}
+        {section === 'home'
+          ? <Dashboard setSection={setSection} spaceInfo={spaceInfo} loading={spaceLoading} error={spaceError} />
+          : section === 'chat'
+            ? <PrivateChat
+              userId={session.user.id}
+              spaceInfo={spaceInfo}
+              spaceLoading={spaceLoading}
+              spaceError={spaceError}
+              setSection={setSection}
+            />
+            : <SectionPage item={current!} />}
       </main>
     </div>
   )
@@ -163,6 +176,177 @@ function App() {
 
 function SetupScreen() {
   return <div className="auth-page"><div className="auth-card setup-card"><div className="brand-mark"><Heart size={23} fill="currentColor"/></div><p className="eyebrow">ALMOST READY</p><h1>OUR SPACE<span>♡</span></h1><h2>Supabase тохиргоо хүлээгдэж байна</h2><p className="muted">Төслийн үндсэн код бэлэн. Нэвтрэх системийг ажиллуулахын тулд Supabase төслөө холбоно.</p><ol><li>Supabase дээр шинэ project үүсгэ.</li><li>Project URL болон anon/publishable key-гээ ав.</li><li>`.env.example` файлыг `.env.local` болгож хуулж, утгуудыг оруул.</li><li>Доорх зааврын дагуу SQL schema-г ажиллуул.</li></ol><p className="tiny muted">Нууц түлхүүр (service_role / secret key)-ийг frontend-д хэзээ ч бүү хий.</p></div></div>
+}
+
+function isChatMessage(value: unknown): value is ChatMessage {
+  if (typeof value !== 'object' || value === null) return false
+  const message = value as Record<string, unknown>
+  return typeof message.id === 'string'
+    && typeof message.space_id === 'string'
+    && typeof message.user_id === 'string'
+    && typeof message.content === 'string'
+    && typeof message.created_at === 'string'
+}
+
+function mergeMessages(existing: ChatMessage[], incoming: ChatMessage[]) {
+  const messages = new Map(existing.map(message => [message.id, message]))
+  incoming.forEach(message => messages.set(message.id, message))
+  return [...messages.values()].sort((a, b) => a.created_at.localeCompare(b.created_at))
+}
+
+function PrivateChat({
+  userId,
+  spaceInfo,
+  spaceLoading,
+  spaceError,
+  setSection,
+}: {
+  userId: string
+  spaceInfo: SpaceInfo | null
+  spaceLoading: boolean
+  spaceError: string
+  setSection: (s: Section) => void
+}) {
+  const [messages, setMessages] = useState<ChatMessage[]>([])
+  const [loading, setLoading] = useState(true)
+  const [loaded, setLoaded] = useState(false)
+  const [sending, setSending] = useState(false)
+  const [draft, setDraft] = useState('')
+  const [error, setError] = useState('')
+  const spaceId = spaceInfo?.id
+
+  useEffect(() => {
+    if (!spaceId || !supabase) {
+      setMessages([])
+      setLoaded(false)
+      setLoading(spaceLoading)
+      setError(spaceError)
+      return
+    }
+
+    const db = supabase
+    let active = true
+    setMessages([])
+    setLoaded(false)
+    setLoading(true)
+    setError('')
+
+    const channel = db
+      .channel(`private-chat-${spaceId}`)
+      .on('postgres_changes', {
+        event: 'INSERT',
+        schema: 'public',
+        table: 'messages',
+        filter: `space_id=eq.${spaceId}`,
+      }, payload => {
+        const incoming = payload.new
+        if (!isChatMessage(incoming) || incoming.space_id !== spaceId) return
+        if (active) setMessages(previous => mergeMessages(previous, [incoming]))
+      })
+      .subscribe(status => {
+        if (active && (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT')) {
+          setError('Realtime холболт үүссэнгүй. Supabase Realtime тохиргоог шалгана уу.')
+        }
+      })
+
+    async function loadMessages() {
+      try {
+        const { data, error: queryError } = await db
+          .from('messages')
+          .select('id, space_id, user_id, content, created_at')
+          .eq('space_id', spaceId)
+          .order('created_at', { ascending: true })
+        if (queryError) throw queryError
+        if (active) {
+          setMessages(previous => mergeMessages(previous, data ?? []))
+          setLoaded(true)
+        }
+      } catch {
+        if (active) setError('Мессежүүдийг уншиж чадсангүй. Migration болон RLS тохиргоог шалгана уу.')
+      } finally {
+        if (active) setLoading(false)
+      }
+    }
+
+    void loadMessages()
+    return () => {
+      active = false
+      void db.removeChannel(channel)
+    }
+  }, [spaceId, spaceLoading, spaceError])
+
+  async function sendMessage(event: React.FormEvent) {
+    event.preventDefault()
+    const content = draft.trim()
+    if (!content || !spaceId || !supabase || sending) return
+
+    setSending(true)
+    setError('')
+    try {
+      const { data, error: insertError } = await supabase
+        .from('messages')
+        .insert({ space_id: spaceId, user_id: userId, content })
+        .select('id, space_id, user_id, content, created_at')
+        .single()
+      if (insertError) throw insertError
+      if (data) setMessages(previous => mergeMessages(previous, [data]))
+      setDraft('')
+    } catch {
+      setError('Мессеж илгээж чадсангүй. Эрх болон database тохиргоог шалгана уу.')
+    } finally {
+      setSending(false)
+    }
+  }
+
+  const currentName = spaceInfo?.currentDisplayName || 'Таны нэр олдсонгүй'
+  const otherName = spaceInfo?.otherDisplayName || 'Хосын мэдээлэл олдсонгүй'
+
+  return (
+    <div className="content chat-content">
+      <button className="back-link chat-back" onClick={() => setSection('home')}>OUR SPACE / HOME</button>
+      <section className="chat-panel">
+        <header className="chat-header">
+          <div className="chat-header-icon"><MessageCircle size={20} /></div>
+          <div>
+            <p className="eyebrow">OUR CONNECTION</p>
+            <h1>Private Chat</h1>
+            <p className="chat-members">{currentName} <span>♡</span> {otherName}</p>
+          </div>
+          <span className="chat-lock"><LockKeyhole size={13} /> PRIVATE</span>
+        </header>
+        {error && <p className="error chat-error" role="alert">{error}</p>}
+        <div className="chat-messages" aria-live="polite">
+          {loading && <div className="chat-status" role="status"><div className="loader" /><span>Мессежүүдийг ачаалж байна…</span></div>}
+          {!loading && !loaded && !spaceLoading && !spaceError && <p className="chat-status">Shared space-ийн мэдээлэл олдсонгүй.</p>}
+          {loaded && messages.length === 0 && <div className="chat-empty"><span>♡</span><strong>Яриагаа эндээс эхлүүлээрэй</strong><p>Бие биедээ эхний зурвасаа илгээгээрэй.</p></div>}
+          {messages.map(message => {
+            const ownMessage = message.user_id === userId
+            return (
+              <article className={`chat-message ${ownMessage ? 'sent' : 'received'}`} key={message.id}>
+                <span className="chat-sender">{ownMessage ? currentName : otherName}</span>
+                <p>{message.content}</p>
+                <time dateTime={message.created_at}>{new Date(message.created_at).toLocaleTimeString('mn-MN', { hour: '2-digit', minute: '2-digit' })}</time>
+              </article>
+            )
+          })}
+        </div>
+        <form className="chat-composer" onSubmit={sendMessage}>
+          <label className="sr-only" htmlFor="private-chat-message">Мессеж</label>
+          <input
+            id="private-chat-message"
+            value={draft}
+            onChange={event => setDraft(event.target.value)}
+            placeholder="Зурвасаа бичээрэй…"
+            maxLength={4000}
+            disabled={!spaceId || loading || !loaded || sending}
+          />
+          <button className="chat-send" type="submit" disabled={!draft.trim() || !spaceId || loading || !loaded || sending}>
+            {sending ? 'Илгээж байна…' : 'Илгээх'} <ArrowUpRight size={16} />
+          </button>
+        </form>
+      </section>
+    </div>
+  )
 }
 
 function Dashboard({ setSection, spaceInfo, loading, error }: { setSection: (s: Section) => void; spaceInfo: SpaceInfo | null; loading: boolean; error: string }) {
