@@ -6,10 +6,11 @@ import {
   LockKeyhole, Menu, X, ArrowUpRight, Settings
 } from 'lucide-react'
 import { hasSupabaseConfig, supabase } from './supabase'
+import { LoveLetters } from './LoveLetters'
 import './chat.css'
 
 type Section = 'home' | 'memories' | 'calendar' | 'chat' | 'study' | 'notes' | 'bucket' | 'games' | 'timeline' | 'mood' | 'letters' | 'questions' | 'countdown' | 'diary' | 'pet'
-type SpaceInfo = { id: string; name: string; currentDisplayName: string | null; otherDisplayName: string | null }
+type SpaceInfo = { id: string; name: string; currentDisplayName: string | null; otherUserId: string | null; otherDisplayName: string | null }
 type ChatMessage = { id: string; space_id: string; user_id: string; content: string; created_at: string }
 
 const sections: { id: Section; label: string; group: string; icon: typeof Home; description: string }[] = [
@@ -97,6 +98,7 @@ function App() {
             id: membership.space_id,
             name: spaceResult.data.name,
             currentDisplayName: currentProfile?.display_name || null,
+            otherUserId: otherProfile?.id ?? null,
             otherDisplayName: otherProfile?.display_name || null,
           })
         }
@@ -168,7 +170,16 @@ function App() {
               spaceError={spaceError}
               setSection={setSection}
             />
-            : <SectionPage item={current!} />}
+            : section === 'notes' || section === 'letters'
+              ? <LoveLetters
+                userId={session.user.id}
+                activeSection={section}
+                spaceInfo={spaceInfo}
+                spaceLoading={spaceLoading}
+                spaceError={spaceError}
+                setSection={setSection}
+              />
+              : <SectionPage item={current!} />}
       </main>
     </div>
   )
