@@ -1,0 +1,708 @@
+.mood-content {
+  max-width: 1080px;
+  padding-top: 28px;
+}
+
+.mood-back {
+  margin-bottom: 18px;
+}
+
+.mood-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 24px 28px;
+  border-radius: 22px;
+  border: 1px solid #eee2de;
+  background: linear-gradient(115deg, #fffaf8, #f7eaeb 56%, #f1e4dc);
+  box-shadow: 0 12px 35px #79525b0a;
+}
+
+.mood-hero-main {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+}
+
+.mood-hero-icon {
+  width: 48px;
+  height: 48px;
+  flex: none;
+  border-radius: 16px;
+  background: #f7e5e8;
+  color: #bd8193;
+  display: grid;
+  place-items: center;
+  box-shadow: inset 0 0 0 1px #efd4da;
+}
+
+.mood-hero .eyebrow {
+  margin-bottom: 5px;
+}
+
+.mood-hero h1 {
+  font: 600 clamp(24px, 3vw, 32px) 'Playfair Display', serif;
+  color: #604a52;
+  margin: 0;
+}
+
+.mood-subtitle {
+  font-size: 12px;
+  line-height: 1.5;
+  margin: 5px 0 0;
+}
+
+.mood-subtitle span {
+  color: #9e6b7c;
+  font-weight: 600;
+}
+
+.mood-today-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 14px;
+  border-radius: 30px;
+  background: #fffdfb;
+  border: 1px solid #edd9de;
+  color: #8f6b75;
+  font-size: 11px;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.mood-banner {
+  margin-top: 14px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 12px;
+}
+
+.mood-banner-error {
+  background: #fdf0f3;
+  border: 1px solid #ecc6cf;
+  color: #a93650;
+}
+
+.mood-banner-notice {
+  background: #fffaf8;
+  border: 1px solid #ebd7dc;
+  color: #7c5662;
+}
+
+.mood-banner-notice button {
+  margin-left: auto;
+  border: 0;
+  background: transparent;
+  color: #9b7b85;
+  padding: 4px;
+  display: grid;
+  place-items: center;
+}
+
+.mood-pair-grid {
+  margin-top: 18px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.mood-person-card {
+  padding: 20px 22px;
+  border-radius: 18px;
+  border: 1px solid #eee2de;
+  background: #fffaf8;
+  box-shadow: 0 8px 24px #79525b08;
+  transition: background .2s ease, border-color .2s ease;
+}
+
+.mood-person-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.mood-person-tag {
+  font-size: 9px;
+  letter-spacing: 1.4px;
+  font-weight: 700;
+  color: #a98791;
+}
+
+.mood-person-head strong {
+  font-size: 12px;
+  color: #624b53;
+}
+
+.mood-person-body {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.mood-big-emoji {
+  width: 52px;
+  height: 52px;
+  flex: none;
+  border-radius: 16px;
+  background: #fffdfb;
+  border: 1px solid #efe0dd;
+  display: grid;
+  place-items: center;
+  font-size: 28px;
+  box-shadow: 0 4px 12px #79525b0a;
+}
+
+.mood-person-info {
+  min-width: 0;
+  flex: 1;
+}
+
+.mood-person-info h3 {
+  font: 600 18px 'Playfair Display', serif;
+  color: #5b454d;
+  margin: 0 0 4px;
+}
+
+.mood-person-note {
+  margin: 0 0 6px;
+  font-size: 12px;
+  line-height: 1.55;
+  color: #6a545c;
+  overflow-wrap: anywhere;
+}
+
+.mood-person-muted {
+  margin: 0 0 6px;
+  font-size: 11px;
+  color: #a38c92;
+}
+
+.mood-person-info small {
+  font-size: 10px;
+  color: #a78f96;
+}
+
+.mood-person-empty {
+  min-height: 62px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #9e868d;
+  font-size: 12px;
+}
+
+.mood-checkin-card {
+  margin-top: 18px;
+  padding: 24px 26px;
+  border-radius: 20px;
+  border: 1px solid #eee0dc;
+  background: #fffdfb;
+  box-shadow: 0 12px 35px #79525b09;
+}
+
+.mood-checkin-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.mood-checkin-head h2 {
+  font: 600 22px 'Playfair Display', serif;
+  color: #604a52;
+  margin: 0;
+}
+
+.mood-saved-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  border-radius: 30px;
+  background: #f5ebe8;
+  border: 1px solid #ead5d9;
+  color: #966675;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.mood-form {
+  display: grid;
+  gap: 18px;
+}
+
+.mood-emoji-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.mood-option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 15px 10px;
+  border-radius: 16px;
+  border: 1px solid #eee0dc;
+  background: #fffaf8;
+  color: #5b454d;
+  transition: transform .18s ease, border-color .18s ease, background .18s ease, box-shadow .18s ease;
+}
+
+.mood-option:hover:not(:disabled) {
+  transform: translateY(-2px);
+  border-color: #d9b5bf;
+  box-shadow: 0 8px 18px #79525b0d;
+}
+
+.mood-option.selected {
+  border-color: #c88799;
+  box-shadow: 0 0 0 2px #f4e2e6;
+}
+
+.mood-option:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+}
+
+.mood-option-emoji {
+  font-size: 27px;
+  line-height: 1;
+}
+
+.mood-option-label {
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+}
+
+/* Soft cream, beige, muted pastel mood tints */
+.tone-peach.selected, .mood-person-card.tone-peach, .mood-mini-entry.tone-peach { background: #fbf1eb; border-color: #ecd7cb; }
+.tone-blush.selected, .mood-person-card.tone-blush, .mood-mini-entry.tone-blush { background: #faecef; border-color: #ebd2d8; }
+.tone-sage.selected, .mood-person-card.tone-sage, .mood-mini-entry.tone-sage { background: #f2f5f0; border-color: #dbe3d8; }
+.tone-sand.selected, .mood-person-card.tone-sand, .mood-mini-entry.tone-sand { background: #f7f2ec; border-color: #e6ddd3; }
+.tone-mist.selected, .mood-person-card.tone-mist, .mood-mini-entry.tone-mist { background: #f2f1f5; border-color: #dfdbe6; }
+.tone-clay.selected, .mood-person-card.tone-clay, .mood-mini-entry.tone-clay { background: #f8eeea; border-color: #e8d2ca; }
+.tone-dusk.selected, .mood-person-card.tone-dusk, .mood-mini-entry.tone-dusk { background: #f3eff2; border-color: #e3dbe2; }
+.tone-rose.selected, .mood-person-card.tone-rose, .mood-mini-entry.tone-rose { background: #f9ecef; border-color: #e8cfd5; }
+
+.mood-note-field {
+  display: grid;
+  gap: 7px;
+}
+
+.mood-note-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 700;
+  color: #705b62;
+}
+
+.mood-note-field textarea {
+  width: 100%;
+  border: 1px solid #eadcda;
+  border-radius: 13px;
+  background: #fffaf8;
+  padding: 12px 14px;
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #55434a;
+  outline: none;
+  resize: vertical;
+  min-height: 82px;
+}
+
+.mood-note-field textarea:focus {
+  border-color: #c98c9e;
+  box-shadow: 0 0 0 3px #f7e8eb;
+  background: #fffdfb;
+}
+
+.mood-form-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.mood-save-btn {
+  margin-top: 0;
+  padding: 12px 20px;
+  font-size: 12px;
+  transition: background .18s ease, transform .18s ease;
+}
+
+.mood-save-btn:hover:not(:disabled) {
+  background: #bd798d;
+  transform: translateY(-1px);
+}
+
+.mood-save-btn:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+.mood-history-section {
+  margin-top: 26px;
+}
+
+.mood-history-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.mood-history-head h2 {
+  font: 600 23px 'Playfair Display', serif;
+  color: #604a52;
+  margin: 0;
+}
+
+.mood-view-toggle {
+  display: inline-flex;
+  padding: 4px;
+  border-radius: 30px;
+  border: 1px solid #eee0dc;
+  background: #fffaf8;
+  gap: 4px;
+}
+
+.mood-view-toggle button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  border-radius: 26px;
+  background: transparent;
+  color: #8b727a;
+  padding: 7px 14px;
+  font-size: 12px;
+  font-weight: 600;
+  transition: .18s;
+}
+
+.mood-view-toggle button.active {
+  background: #f6e6e9;
+  color: #9e6577;
+}
+
+.mood-state-card,
+.mood-empty-card {
+  border: 1px solid #eee2de;
+  border-radius: 20px;
+  background: #fffaf8;
+  padding: 42px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  text-align: center;
+  color: #8e777e;
+  font-size: 13px;
+}
+
+.mood-empty-icon {
+  width: 54px;
+  height: 54px;
+  border-radius: 18px;
+  background: #f7e5e8;
+  display: grid;
+  place-items: center;
+  font-size: 24px;
+}
+
+.mood-empty-card h3 {
+  font: 600 20px 'Playfair Display', serif;
+  color: #604a52;
+  margin: 4px 0 0;
+}
+
+.mood-empty-card p {
+  max-width: 420px;
+  margin: 0;
+  line-height: 1.7;
+}
+
+.mood-timeline {
+  display: grid;
+  gap: 12px;
+}
+
+.mood-day-card {
+  border: 1px solid #eee2de;
+  border-radius: 18px;
+  background: #fffaf8;
+  padding: 16px 18px;
+}
+
+.mood-day-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px dashed #efe1de;
+}
+
+.mood-day-header strong {
+  font-size: 13px;
+  color: #5f4850;
+}
+
+.mood-day-header span {
+  font-size: 11px;
+  color: #a68e95;
+}
+
+.mood-day-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.mood-mini-entry {
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid #eee0dc;
+  background: #fffdfb;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.mood-mini-entry.empty {
+  background: #fcf8f6;
+  border-style: dashed;
+}
+
+.mood-mini-who {
+  font-size: 10px;
+  font-weight: 700;
+  color: #9b7f88;
+  letter-spacing: .3px;
+}
+
+.mood-mini-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mood-mini-title span {
+  font-size: 20px;
+}
+
+.mood-mini-title strong {
+  font-size: 13px;
+  color: #5b454d;
+}
+
+.mood-mini-entry p {
+  margin: 2px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #6a535b;
+  overflow-wrap: anywhere;
+}
+
+.mood-mini-entry small {
+  font-size: 10px;
+  color: #a78f96;
+  margin-top: auto;
+}
+
+.mood-mini-empty {
+  color: #ab959b !important;
+  font-size: 11px !important;
+}
+
+.mood-calendar-layout {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 16px;
+  align-items: start;
+}
+
+.mood-calendar-card,
+.mood-cal-detail {
+  border: 1px solid #eee2de;
+  border-radius: 20px;
+  background: #fffaf8;
+  padding: 20px;
+}
+
+.mood-cal-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.mood-cal-nav strong {
+  font: 600 18px 'Playfair Display', serif;
+  color: #5f4850;
+  text-transform: capitalize;
+}
+
+.mood-cal-nav button {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid #eee0dc;
+  background: #fffdfb;
+  color: #8b727a;
+  display: grid;
+  place-items: center;
+}
+
+.mood-cal-nav button:hover {
+  background: #f7e9eb;
+  color: #a7687b;
+}
+
+.mood-cal-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 8px;
+  text-align: center;
+  font-size: 10px;
+  font-weight: 700;
+  color: #a88f96;
+}
+
+.mood-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.mood-cal-blank {
+  min-height: 56px;
+}
+
+.mood-cal-day {
+  min-height: 56px;
+  padding: 6px 4px;
+  border-radius: 12px;
+  border: 1px solid #f0e3df;
+  background: #fffdfb;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  transition: border-color .16s, background .16s, transform .16s;
+}
+
+.mood-cal-day:hover {
+  border-color: #d9b5bf;
+  transform: translateY(-1px);
+}
+
+.mood-cal-day.has-mood {
+  background: #fbf2f0;
+}
+
+.mood-cal-day.is-today {
+  border-color: #cfa0ad;
+}
+
+.mood-cal-day.is-selected {
+  background: #f6e6e9;
+  border-color: #c88799;
+  box-shadow: 0 0 0 2px #f6e4e8;
+}
+
+.mood-cal-num {
+  font-size: 11px;
+  font-weight: 600;
+  color: #6d575f;
+}
+
+.mood-cal-emojis {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 13px;
+  line-height: 1;
+  color: #c7b0b6;
+}
+
+.mood-cal-detail h3 {
+  font: 600 20px 'Playfair Display', serif;
+  color: #5f4850;
+  margin: 0 0 4px;
+}
+
+.mood-cal-date-sub {
+  display: block;
+  font-size: 11px;
+  color: #a48c92;
+  margin-bottom: 14px;
+}
+
+.mood-cal-detail-list {
+  display: grid;
+  gap: 10px;
+}
+
+@media (max-width: 950px) {
+  .mood-emoji-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .mood-calendar-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 700px) {
+  .mood-content {
+    padding: 16px 14px;
+  }
+
+  .mood-hero {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 18px;
+  }
+
+  .mood-pair-grid,
+  .mood-day-pair {
+    grid-template-columns: 1fr;
+  }
+
+  .mood-checkin-card {
+    padding: 18px 16px;
+  }
+
+  .mood-cal-day,
+  .mood-cal-blank {
+    min-height: 48px;
+  }
+
+  .mood-cal-emojis {
+    font-size: 11px;
+  }
+}
